@@ -105,3 +105,8 @@ alias chrome-debug='google-chrome --remote-debugging-port=9222 --user-data-dir="
 # List VS Code Extensions
 alias list-code-extensions='code --list-extensions | xargs -L 1 echo code --install-extension'
 
+
+# Claude Code: drop interactive/colourful replacements so tool commands use plain binaries
+if [[ -n $CLAUDECODE ]]; then
+  unalias ls cat less du top ping find 2>/dev/null
+fi

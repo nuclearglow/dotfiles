@@ -18,6 +18,8 @@
 # editor
 .vimrc                      linux/.vimrc
 .vim/colors/monokai.vim     linux/.vim/colors/monokai.vim
+.config/fresh/config.json  linux/.config/fresh/config.json
+.config/fresh/themes/one-monokai-darker.json  linux/.config/fresh/themes/one-monokai-darker.json
 
 # terminal
 .alacritty.toml             linux/alacritty/arch/.alacritty.toml
