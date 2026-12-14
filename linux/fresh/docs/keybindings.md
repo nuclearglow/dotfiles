@@ -92,6 +92,18 @@ Checked against `herdr/config.toml`:
 
 - **#54 removes `F1` Help.** `Ctrl+Q` is Fresh's default Quit again; `Ctrl+L` is Go to Symbol and shadows Fresh's default Go to Line on that chord.
 
+## Check against Alacritty
+
+Alacritty has its own default keybindings. They take a key before herdr and Fresh can see it. Checked against Alacritty 0.17.0 on Linux:
+
+- **`Ctrl+Shift+F` and `Ctrl+Shift+B` clash with Fresh.** Alacritty starts its own search with these keys. `../alacritty/arch/.alacritty.toml` sets `action = "ReceiveChar"` for both keys, so they reach Fresh. `Ctrl+Shift+F` is #5 (`open_live_grep`).
+- `Ctrl+Shift+C`, `Ctrl+Shift+V` and `Shift+Insert` copy and paste in Alacritty. Fresh does not use them.
+- `Ctrl+Shift+Space` starts the vi mode of Alacritty. Fresh uses `Ctrl+Space` (#42), which is a different key.
+- `Ctrl+0`, `Ctrl+=`, `Ctrl++` and `Ctrl+-` change the font size in Alacritty. No custom Fresh binding uses them. The `vscode` base keymap is not checked.
+- `Shift+Home`, `Shift+End`, `Shift+PageUp` and `Shift+PageDown` scroll Alacritty only outside the alternate screen. herdr and Fresh use the alternate screen, so these keys reach them (#38 is safe).
+- Alacritty binds no `Super` chord and no other `Ctrl+Shift` chord on Linux.
+- **Calibrate Input** in Fresh confirmed that `Super+S` and `Ctrl+Shift+F` reach Fresh inside herdr.
+
 ## Compatibility notes
 
 - Fresh aliases **Ctrl+H** and **Ctrl+Backspace**. Keeping Ctrl+H as Replace therefore also maps Ctrl+Backspace to Replace; the conflicting VS Code unbinding cannot be represented independently.
