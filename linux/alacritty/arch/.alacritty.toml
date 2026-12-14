@@ -43,6 +43,18 @@ WINIT_X11_SCALE_FACTOR = "1.0"
 family = "MesloLGS NF"
 style = "Regular"
 
+[[keyboard.bindings]]
+action = "ReceiveChar"
+key = "F"
+mods = "Control|Shift"
+mode = "~Vi"
+
+[[keyboard.bindings]]
+action = "ReceiveChar"
+key = "B"
+mods = "Control|Shift"
+mode = "~Vi"
+
 [scrolling]
 history = 100000
 

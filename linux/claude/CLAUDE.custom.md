@@ -2,6 +2,7 @@
 
 ## shell
 
+- this is an arch linux machine, with alacritty running zsh
 - The Bash tool is zsh with `nomatch` off (an unmatched glob stays literal, like bash), `equals` off (`echo =====` works) and `bareglobqual` off (`(N)` doesn't
   work).
 - Don't name zsh variables `path` or `status`: they are tied to `PATH` / read-only, and `local path=...` breaks every command in the function.
