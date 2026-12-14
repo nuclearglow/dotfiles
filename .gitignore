@@ -4,3 +4,6 @@ archive/tmux/resurrect-*.txt
 
 # local secrets for the traefik dev router
 docker/webdev-router/.env
+
+# ported setups, not tracked for now
+version2/

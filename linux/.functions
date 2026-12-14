@@ -171,3 +171,17 @@ function bashquote() {
 	printf '%q' "$(cat)";
 	echo;
 }
+
+# install the global npm packages listed in NPM_GLOBAL_PACKAGES (space-separated, set in ~/.extras)
+function install-npm-globals() {
+	if [[ -z "${NPM_GLOBAL_PACKAGES:-}" ]]; then
+		echo "NPM_GLOBAL_PACKAGES is empty. Set it in ~/.extras." >&2
+		return 1
+	fi
+	if ! command -v npm &> /dev/null; then
+		echo "npm not found. Install Node first (fnm install 26)." >&2
+		return 1
+	fi
+	echo "Installing: ${NPM_GLOBAL_PACKAGES}"
+	npm install --global ${=NPM_GLOBAL_PACKAGES}
+}

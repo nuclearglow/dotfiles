@@ -1,1 +1,8 @@
 # TOKEN, API Keys etc. here
+# Global npm packages for Fresh (formatters and language servers). Install with: install-npm-globals
+export NPM_GLOBAL_PACKAGES="oxlint oxfmt typescript typescript-language-server @angular/language-server css-variables-language-server stylelint-lsp"
+
+# herdr: show long-running commands in the sidebar
+source ~/workspace/dotfiles/linux/herdr/shell-hooks.zsh
+# fresh: fhere and fdiff
+source ~/workspace/dotfiles/linux/fresh/shell-hooks.zsh

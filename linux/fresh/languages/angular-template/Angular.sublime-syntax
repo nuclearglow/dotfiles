@@ -1,0 +1,157 @@
+%YAML 1.2
+---
+# Angular templates (*.component.html) on top of Fresh's built-in HTML and JavaScript grammars.
+# Not an `extends` of HTML: tags are re-matched here so attributes can be Angular-aware;
+# everything else falls through to scope:text.html.basic.
+name: Angular Template
+scope: text.html.angular
+version: 2
+file_extensions:
+  - component.html
+
+contexts:
+  main:
+    - match: '\{\{'
+      scope: punctuation.section.embedded.begin.angular
+      push: interpolation
+    - match: '(@let)\s+([A-Za-z_$][\w$]*)\s*(=)'
+      captures:
+        1: keyword.control.angular
+        2: variable.other.angular
+        3: keyword.operator.assignment.angular
+      push: let-expression
+    - match: '@(?:else if|if|else|for|empty|switch|case|default|defer|placeholder|loading|error)\b'
+      scope: keyword.control.angular
+      push: block-header
+    - match: '(<)((?!script|style)[A-Za-z][\w:.-]*)'
+      captures:
+        1: punctuation.definition.tag.begin.html
+        2: entity.name.tag.html
+      push: tag-attributes
+    - include: scope:text.html.basic
+
+  # --- expressions -------------------------------------------------------
+
+  pipe:
+    - match: '(\|)(?!\|)\s*([A-Za-z_]\w*)'
+      captures:
+        1: keyword.operator.pipe.angular
+        2: support.function.pipe.angular
+
+  interpolation:
+    - meta_content_scope: meta.interpolation.angular
+    - match: '\}\}'
+      scope: punctuation.section.embedded.end.angular
+      pop: true
+    - include: pipe
+    - include: scope:source.js
+
+  let-expression:
+    - meta_content_scope: meta.expression.angular
+    - match: ';'
+      scope: punctuation.terminator.statement.angular
+      pop: true
+    - include: pipe
+    - include: scope:source.js
+
+  block-header:
+    - match: '\s*(\()'
+      captures:
+        1: punctuation.section.group.begin.angular
+      set: block-expression
+    - match: '(?=\S)'
+      pop: true
+
+  block-expression:
+    - meta_content_scope: meta.block.expression.angular
+    - match: '\)'
+      scope: punctuation.section.group.end.angular
+      pop: true
+    - match: '\b(?:of|track|as|let)\b'
+      scope: keyword.control.angular
+    - include: pipe
+    - include: scope:source.js
+
+  # --- tags and attributes -------------------------------------------------
+
+  tag-attributes:
+    - match: '/?>'
+      scope: punctuation.definition.tag.end.html
+      pop: true
+    - match: '\*[\w]+'
+      scope: keyword.control.directive.angular
+      push: binding-eq
+    - match: '\[\([\w.@:-]+\)\]|\[[\w.@:-]+\]|\([\w.@:-]+\)'
+      scope: entity.other.attribute-name.binding.angular
+      push: binding-eq
+    - match: '#[\w-]+'
+      scope: variable.other.reference.angular
+    - match: '[A-Za-z_:@][\w:.@-]*'
+      scope: entity.other.attribute-name.html
+      push: plain-eq
+
+  plain-eq:
+    - match: '\s*(=)\s*(")'
+      captures:
+        1: punctuation.separator.key-value.html
+        2: punctuation.definition.string.begin.html
+      set: plain-string-dq
+    - match: "\\s*(=)\\s*(')"
+      captures:
+        1: punctuation.separator.key-value.html
+        2: punctuation.definition.string.begin.html
+      set: plain-string-sq
+    - match: '(?=\S)'
+      pop: true
+
+  plain-string-dq:
+    - meta_content_scope: string.quoted.double.html
+    - match: '"'
+      scope: punctuation.definition.string.end.html
+      pop: true
+    - match: '\{\{'
+      scope: punctuation.section.embedded.begin.angular
+      push: interpolation
+
+  plain-string-sq:
+    - meta_content_scope: string.quoted.single.html
+    - match: "'"
+      scope: punctuation.definition.string.end.html
+      pop: true
+    - match: '\{\{'
+      scope: punctuation.section.embedded.begin.angular
+      push: interpolation
+
+  binding-eq:
+    - match: '\s*(=)\s*(")'
+      captures:
+        1: punctuation.separator.key-value.html
+        2: punctuation.definition.string.begin.html
+      set: binding-expression-dq
+    - match: "\\s*(=)\\s*(')"
+      captures:
+        1: punctuation.separator.key-value.html
+        2: punctuation.definition.string.begin.html
+      set: binding-expression-sq
+    - match: '(?=\S)'
+      pop: true
+
+  binding-expression-dq:
+    - meta_content_scope: meta.expression.angular
+    - match: '"'
+      scope: punctuation.definition.string.end.html
+      pop: true
+    - match: '\b(?:let|of|as)\b'
+      scope: keyword.control.angular
+    - include: pipe
+    - include: scope:source.js
+
+  binding-expression-sq:
+    - meta_content_scope: meta.expression.angular
+    - match: "'"
+      scope: punctuation.definition.string.end.html
+      pop: true
+    - match: '\b(?:let|of|as)\b'
+      scope: keyword.control.angular
+    - include: pipe
+    - include: scope:source.js

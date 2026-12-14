@@ -8,7 +8,8 @@ usage() {
     cat <<EOF
 Usage: dotfiles-check [-q] [-d]
 
-Checks every entry of the link list (default: <dotfiles>/links-workstation.txt).
+Checks every entry of the link list (default: <dotfiles>/links-workstation.txt)
+and that the global npm packages of NPM_GLOBAL_PACKAGES are installed.
 
   -q  quiet: print nothing if all links are fine, one line per problem otherwise
   -d  show a diff when a link was replaced by a file with different content
@@ -85,6 +86,31 @@ while read -r live repo _; do
         problem "$live" "is missing" "$relink"
     fi
 done <"$LINKS"
+
+# Global npm packages listed in NPM_GLOBAL_PACKAGES (set in ~/.extras). A folder test in the
+# global node_modules of the active node needs no npm process, so the quiet shell check stays fast.
+if [[ -n ${NPM_GLOBAL_PACKAGES:-} ]]; then
+    node=$(command -v node || true)
+    missing=()
+    if [[ -n $node ]]; then
+        for pkg in $NPM_GLOBAL_PACKAGES; do
+            [[ -d ${node%/bin/node}/lib/node_modules/$pkg ]] || missing+=("$pkg")
+        done
+    else
+        missing=($NPM_GLOBAL_PACKAGES)
+    fi
+    if (( ${#missing[@]} )); then
+        problems=$((problems + 1))
+        if (( quiet )); then
+            echo "${yellow}dotfiles-check:${reset} npm globals ${red}missing: ${missing[*]}${reset}"
+        else
+            echo "${red}✗${reset} npm globals ${red}missing: ${missing[*]}${reset}"
+            echo "    ${dim}fix:${reset} install-npm-globals"
+        fi
+    elif (( ! quiet )); then
+        echo "${green}✓${reset} npm globals ${dim}(${NPM_GLOBAL_PACKAGES// /, })${reset}"
+    fi
+fi
 
 if (( problems )); then
     (( quiet )) && echo "${yellow}dotfiles-check:${reset} run 'dotfiles-check' for fixes"

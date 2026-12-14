@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Git hook: when the new commit contains files of linux/claude/plugins, raise the version of every changed plugin
+# with semver from its conventional commit message (feat: minor, feat!: or BREAKING CHANGE: major, else patch).
+# Then amend the commit with the new version. Git writes the commit before a commit-msg hook can change
+# the index, so the amend is the only way to put the version into the same commit.
+# The second run (after the amend) finds nothing to release and ends. Linked into .git/hooks by ai-setup.sh.
+set -euo pipefail
+
+readonly REPO="$(git rev-parse --show-toplevel)"
+readonly CLAUDE_DIR="${REPO}/linux/claude"
+readonly GIT_DIR_PATH="$(git rev-parse --absolute-git-dir)"
+message_file="$(mktemp)"
+trap 'rm -f "${message_file}"' EXIT
+
+# A rebase, merge or cherry-pick replays commits. The next normal commit raises the version then.
+for state in rebase-merge rebase-apply MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD; do
+  [[ ! -e "${GIT_DIR_PATH}/${state}" ]] || exit 0
+done
+
+if git diff-tree --no-commit-id --quiet -r HEAD -- "${CLAUDE_DIR}/plugins" "${CLAUDE_DIR}/.claude-plugin" 2> /dev/null; then
+  exit 0
+fi
+
+git log -1 --format=%B HEAD > "${message_file}"
+"${CLAUDE_DIR}/release.sh" sync --quiet --message-file "${message_file}"
+
+git add -- "${CLAUDE_DIR}"/plugins/*/.claude-plugin/plugin.json "${CLAUDE_DIR}"/plugins/*/.release-hash
+if ! git diff --cached --quiet; then
+  git commit --amend --no-edit --no-verify --quiet
+fi

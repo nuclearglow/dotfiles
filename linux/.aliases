@@ -96,15 +96,8 @@ alias map="xargs -n1"
 # Print each PATH entry on a separate line
 alias path='echo -e ${PATH//:/\\n}'
 
-# Chrome with disabled web security
-alias chrome-cors='google-chrome --disable-web-security --user-data-dir="${HOME}/tmp/chrome-cors"'
-
-# Chrome Debug mode
-alias chrome-debug='google-chrome --remote-debugging-port=9222 --user-data-dir="${HOME}/tmp/chrome-debug"'
-
 # List VS Code Extensions
 alias list-code-extensions='code --list-extensions | xargs -L 1 echo code --install-extension'
-
 
 # Claude Code: drop interactive/colourful replacements so tool commands use plain binaries
 if [[ -n $CLAUDECODE ]]; then

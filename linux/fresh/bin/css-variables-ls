@@ -1,0 +1,127 @@
+#!/usr/bin/env node
+// Starts the CSS Variables language server (npm: css-variables-language-server, the engine behind the
+// VS Code extension "CSS Var Complete") for Fresh, as a thin LSP proxy. Fresh needs two fixes:
+//  1. Fresh answers `workspace/workspaceFolders` with null, so the server never learns the project
+//     folder and indexes nothing (completion stays empty). The proxy answers it from `initialize`.
+//  2. Upstream bug: culori accepts values like `blur(3px)` or `255px 15px / 15px` as colors, then its
+//     parse (or formatHex) throws inside the completion handler, so one such variable (open-props has
+//     six) makes every completion request fail. The server is started through a preload that swaps in
+//     parse/formatHex versions that do not throw (a failed parse means "not a color").
+//  3. The server only re-reads a changed file on `workspace/didChangeWatchedFiles`, which Fresh never
+//     sends. The proxy turns a saved CSS/SCSS/SASS/LESS file into that notification, so a new variable
+//     shows up in completion after saving, and it asks Fresh for save notifications.
+// Settings (lookupFiles, blacklistFolders) come from `initialization_options.cssVariables` in Fresh's
+// config: Fresh answers the server's `workspace/configuration` request from there. Without them the
+// server's defaults are used. Note: fast-glob applies blacklistFolders to explicit lookupFiles too, so a
+// file inside node_modules needs `**/node_modules` left out of blacklistFolders.
+"use strict";
+const { spawn } = require("node:child_process");
+const fs = require("node:fs");
+const path = require("node:path");
+
+const STYLE_FILE = /\.(css|scss|sass|less)$/i;
+
+function findServerEntry() {
+  for (const dir of (process.env.PATH || "").split(path.delimiter)) {
+    if (!dir) continue;
+    const candidate = path.join(dir, "css-variables-language-server");
+    if (fs.existsSync(candidate)) return fs.realpathSync(candidate);
+  }
+  return null;
+}
+
+const entry = findServerEntry();
+if (!entry) {
+  process.stderr.write("css-variables-language-server not found in PATH; install it with: npm i -g css-variables-language-server\n");
+  process.exit(127);
+}
+
+// Runs before the server: the bundle does a plain require("culori"), so replacing the cached exports works.
+const PRELOAD = `
+const entry = process.env.CSS_VARIABLES_LS_ENTRY;
+const culoriPath = require.resolve("culori", { paths: [entry] });
+const culori = require(culoriPath);
+const safeParse = (value) => { try { return culori.parse(value); } catch { return undefined; } };
+const safeFormatHex = (value) => { try { return culori.formatHex(value) ?? String(value); } catch { return String(value); } };
+require.cache[culoriPath].exports = Object.assign({}, culori, { parse: safeParse, formatHex: safeFormatHex });
+process.argv.splice(1, 0, entry);
+require(entry);
+`;
+
+const server = spawn(process.execPath, ["-e", PRELOAD, "--", ...process.argv.slice(2)], {
+  stdio: ["pipe", "pipe", "inherit"],
+  env: { ...process.env, CSS_VARIABLES_LS_ENTRY: entry },
+});
+server.on("exit", (code) => process.exit(code ?? 0));
+process.on("exit", () => server.kill());
+
+let workspaceFolders = null;
+let initializeId = null;
+const configurationRequestIds = new Set();
+
+// The server's own defaults. Without any settings object it crashes on startup, and Fresh answers its
+// settings request with null unless `initialization_options.cssVariables` is set.
+const DEFAULT_SETTINGS = {
+  lookupFiles: ["**/*.less", "**/*.scss", "**/*.sass", "**/*.css"],
+  blacklistFolders: [
+    "**/.cache", "**/.DS_Store", "**/.git", "**/.hg", "**/.next", "**/.svn",
+    "**/bower_components", "**/CVS", "**/dist", "**/node_modules", "**/tests", "**/tmp",
+  ],
+};
+
+function frame(message) {
+  const body = JSON.stringify({ jsonrpc: "2.0", ...message });
+  return `Content-Length: ${Buffer.byteLength(body)}\r\n\r\n${body}`;
+}
+
+// Splits an LSP byte stream into JSON messages; calls onMessage(message) for each.
+function reader(onMessage) {
+  let buffer = Buffer.alloc(0);
+  return (chunk) => {
+    buffer = Buffer.concat([buffer, chunk]);
+    for (;;) {
+      const headerEnd = buffer.indexOf("\r\n\r\n");
+      if (headerEnd < 0) return;
+      const length = Number(/Content-Length: (\d+)/i.exec(buffer.subarray(0, headerEnd).toString())?.[1]);
+      if (!length || buffer.length < headerEnd + 4 + length) return;
+      const message = JSON.parse(buffer.subarray(headerEnd + 4, headerEnd + 4 + length).toString());
+      buffer = buffer.subarray(headerEnd + 4 + length);
+      onMessage(message);
+    }
+  };
+}
+
+// Client (Fresh) -> server
+process.stdin.on("data", reader((message) => {
+  if (message.id !== undefined && configurationRequestIds.delete(message.id) && Array.isArray(message.result)) {
+    message.result = message.result.map((settings) => settings ?? DEFAULT_SETTINGS);
+  }
+  if (message.method === "initialize") {
+    initializeId = message.id;
+    const params = message.params || {};
+    workspaceFolders = params.workspaceFolders?.length
+      ? params.workspaceFolders
+      : params.rootUri ? [{ uri: params.rootUri, name: path.basename(params.rootUri) }] : [];
+  }
+  server.stdin.write(frame(message));
+  if (message.method === "textDocument/didSave" && STYLE_FILE.test(message.params?.textDocument?.uri ?? "")) {
+    server.stdin.write(frame({
+      method: "workspace/didChangeWatchedFiles",
+      params: { changes: [{ uri: message.params.textDocument.uri, type: 2 }] },
+    }));
+  }
+}));
+
+// Server -> client (Fresh)
+server.stdout.on("data", reader((message) => {
+  if (message.method === "workspace/workspaceFolders" && message.id !== undefined) {
+    server.stdin.write(frame({ id: message.id, result: workspaceFolders }));
+    return;
+  }
+  if (message.method === "workspace/configuration" && message.id !== undefined) configurationRequestIds.add(message.id);
+  if (message.id !== undefined && message.id === initializeId && message.result?.capabilities) {
+    // Ask for didSave: the server announces plain incremental sync, so Fresh would not send it.
+    message.result.capabilities.textDocumentSync = { openClose: true, change: 2, save: { includeText: false } };
+  }
+  process.stdout.write(frame(message));
+}));

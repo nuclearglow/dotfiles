@@ -1,0 +1,10 @@
+{
+  "name": "angular-template",
+  "version": "0.2.0",
+  "description": "Angular template syntax highlighting: control flow, bindings, interpolation, pipes",
+  "type": "language",
+  "fresh": {
+    "grammar": { "file": "Angular.sublime-syntax", "extensions": ["component.html"] },
+    "language": { "blockCommentStart": "<!--", "blockCommentEnd": "-->", "tabSize": 2, "autoIndent": true }
+  }
+}

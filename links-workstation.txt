@@ -18,8 +18,10 @@
 # editor
 .vimrc                      linux/.vimrc
 .vim/colors/monokai.vim     linux/.vim/colors/monokai.vim
-.config/fresh/config.json  linux/.config/fresh/config.json
-.config/fresh/themes/one-monokai-darker.json  linux/.config/fresh/themes/one-monokai-darker.json
+.config/fresh/config.json                  linux/fresh/config.json
+.config/fresh/themes/one-monokai-darker.json  linux/fresh/themes/one-monokai-darker.json
+.config/fresh/init.ts                      linux/fresh/init.ts
+.config/fresh/languages/packages/angular-template  linux/fresh/languages/angular-template
 
 # terminal
 .alacritty.toml             linux/alacritty/arch/.alacritty.toml
@@ -31,6 +33,11 @@
 # scripts
 bin/dotfiles-check          linux/bin/dotfiles-check
 bin/rea-update              linux/bin/rea-update
+bin/angular-language-server     linux/fresh/bin/angular-language-server
+bin/css-variables-ls           linux/fresh/bin/css-variables-ls
+
+# claude code
+.claude/CLAUDE.custom.md    linux/claude/CLAUDE.custom.md
 
 # ai agent harnesses
 .config/opencode/opencode.json            ai/.config/opencode/opencode.json

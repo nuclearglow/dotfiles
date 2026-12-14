@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+# Starts the Angular language server (npm: @angular/language-server) over stdio for Fresh.
+# The server needs probe locations that hold @angular/language-service and typescript;
+# the npm package ships both in its own node_modules.
+set -euo pipefail
+
+server_bin="$(command -v ngserver || true)"
+if [[ -z "${server_bin}" ]]; then
+  echo "ngserver not found in PATH; install it with: npm i -g @angular/language-server" >&2
+  exit 127
+fi
+
+server_dir="$(dirname "$(dirname "$(readlink -f "${server_bin}")")")"
+probe_dir="${server_dir}/node_modules"
+
+exec node "${server_dir}/index.js" --stdio \
+  --tsProbeLocations "${probe_dir}" --ngProbeLocations "${probe_dir}" "$@"

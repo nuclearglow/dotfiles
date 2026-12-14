@@ -138,9 +138,6 @@ unsetopt correct_all
 # complete aliases
 setopt COMPLETE_ALIASES
 
-# zsh autoloading enabled
-autoload -U compinit && compinit -i
-
 # Initialize fzf
 [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
 
@@ -164,8 +161,8 @@ eval "$(zoxide init zsh)"
 # Initialize uv <- https://docs.astral.sh/uv/getting-started/installation/
 eval "$(uv generate-shell-completion zsh)"
 
-# TODO: Initialize mise <- https://mise.jdx.dev/ - then deactivate fnm and direnv
-# eval "$(/usr/bin/mise activate zsh)"
+# herdr zsh completions
+source <(herdr completion zsh)
 
 ### Custom Dotfiles ###
 #

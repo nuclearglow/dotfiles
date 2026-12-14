@@ -1,0 +1,14 @@
+{
+  "name": "nuky",
+  "owner": {
+    "name": "Sven Vowe"
+  },
+  "description": "Personal Claude Code plugins for the terminal tools herdr and fresh",
+  "plugins": [
+    {
+      "name": "nuky-dev",
+      "description": "Skills for the terminal tools herdr and fresh",
+      "source": "./plugins/nuky-dev"
+    }
+  ]
+}

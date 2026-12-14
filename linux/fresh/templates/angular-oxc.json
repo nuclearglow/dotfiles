@@ -1,0 +1,214 @@
+{
+  "languages": {
+    "typescript": {
+      "formatter": {
+        "command": "./node_modules/.bin/oxfmt",
+        "args": [
+          "--stdin-filepath",
+          "$FILE"
+        ],
+        "stdin": true,
+        "timeout_ms": 10000
+      },
+      "format_on_save": true,
+      "on_save": [
+        {
+          "command": "./node_modules/.bin/oxlint",
+          "args": [
+            "--fix",
+            "$FILE"
+          ],
+          "timeout_ms": 20000
+        }
+      ]
+    },
+    "javascript": {
+      "formatter": {
+        "command": "./node_modules/.bin/oxfmt",
+        "args": [
+          "--stdin-filepath",
+          "$FILE"
+        ],
+        "stdin": true,
+        "timeout_ms": 10000
+      },
+      "format_on_save": true,
+      "on_save": [
+        {
+          "command": "./node_modules/.bin/oxlint",
+          "args": [
+            "--fix",
+            "$FILE"
+          ],
+          "timeout_ms": 20000
+        }
+      ]
+    },
+    "css": {
+      "formatter": {
+        "command": "./node_modules/.bin/oxfmt",
+        "args": [
+          "--stdin-filepath",
+          "$FILE"
+        ],
+        "stdin": true,
+        "timeout_ms": 10000
+      },
+      "format_on_save": true
+    },
+    "scss": {
+      "formatter": {
+        "command": "./node_modules/.bin/oxfmt",
+        "args": [
+          "--stdin-filepath",
+          "$FILE"
+        ],
+        "stdin": true,
+        "timeout_ms": 10000
+      },
+      "format_on_save": true
+    },
+    "html": {
+      "formatter": {
+        "command": "./node_modules/.bin/oxfmt",
+        "args": [
+          "--stdin-filepath",
+          "$FILE"
+        ],
+        "stdin": true,
+        "timeout_ms": 10000
+      },
+      "format_on_save": true
+    },
+    "json": {
+      "formatter": {
+        "command": "./node_modules/.bin/oxfmt",
+        "args": [
+          "--stdin-filepath",
+          "$FILE"
+        ],
+        "stdin": true,
+        "timeout_ms": 10000
+      },
+      "format_on_save": true
+    },
+    "jsonc": {
+      "formatter": {
+        "command": "./node_modules/.bin/oxfmt",
+        "args": [
+          "--stdin-filepath",
+          "$FILE"
+        ],
+        "stdin": true,
+        "timeout_ms": 10000
+      },
+      "format_on_save": true
+    },
+    "yaml": {
+      "formatter": {
+        "command": "./node_modules/.bin/oxfmt",
+        "args": [
+          "--stdin-filepath",
+          "$FILE"
+        ],
+        "stdin": true,
+        "timeout_ms": 10000
+      },
+      "format_on_save": true
+    },
+    "markdown": {
+      "formatter": {
+        "command": "./node_modules/.bin/oxfmt",
+        "args": [
+          "--stdin-filepath",
+          "$FILE"
+        ],
+        "stdin": true,
+        "timeout_ms": 10000
+      },
+      "format_on_save": true
+    },
+    "angular": {
+      "formatter": {
+        "command": "./node_modules/.bin/oxfmt",
+        "args": [
+          "--stdin-filepath",
+          "$FILE"
+        ],
+        "stdin": true,
+        "timeout_ms": 10000
+      },
+      "format_on_save": true
+    }
+  },
+  "lsp": {
+    "typescript": [
+      {
+        "command": "typescript-language-server",
+        "args": [
+          "--stdio"
+        ],
+        "root_markers": [
+          "tsconfig.json",
+          "jsconfig.json",
+          "package.json",
+          ".git"
+        ]
+      },
+      {
+        "name": "oxlint",
+        "command": "./node_modules/.bin/oxlint",
+        "args": [
+          "--lsp"
+        ],
+        "root_markers": [
+          ".oxlintrc.json",
+          ".git"
+        ]
+      }
+    ],
+    "scss": [
+      {
+        "command": "stylelint-lsp",
+        "args": [
+          "--stdio"
+        ],
+        "root_markers": [
+          ".stylelintrc.json",
+          ".git"
+        ],
+        "initialization_options": {
+          "stylelintplus": {}
+        }
+      },
+      {
+        "name": "css-variables",
+        "command": "css-variables-ls",
+        "args": [
+          "--stdio"
+        ],
+        "root_markers": [
+          ".git"
+        ],
+        "only_features": [
+          "completion",
+          "hover",
+          "definition"
+        ],
+        "initialization_options": {
+          "cssVariables": {
+            "lookupFiles": [
+              "frontend/src/**/*.{scss,css}",
+              "frontend/node_modules/open-props/open-props.min.css",
+              "frontend/node_modules/open-props/colors-hsl.min.css",
+              "frontend/node_modules/@fosys/frodoworks-shared-client/frodoworks-theme.scss"
+            ],
+            "blacklistFolders": [
+              "**/dist"
+            ]
+          }
+        }
+      }
+    ]
+  }
+}
