@@ -99,6 +99,9 @@ alias path='echo -e ${PATH//:/\\n}'
 # List VS Code Extensions
 alias list-code-extensions='code --list-extensions | xargs -L 1 echo code --install-extension'
 
+# Open a file or folder with the default app (current folder without argument)
+open() { xdg-open "${@:-.}" >/dev/null 2>&1 & disown; }
+
 # Claude Code: drop interactive/colourful replacements so tool commands use plain binaries
 if [[ -n $CLAUDECODE ]]; then
   unalias ls cat less du top ping find 2>/dev/null
