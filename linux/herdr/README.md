@@ -66,7 +66,7 @@ If the keys do nothing, run **Calibrate Input** from Fresh's command palette and
 
 ## Shell hooks: long-running commands in the sidebar
 
-Herdr only shows a state dot for panes that report as an agent; a plain command (build, test run, script) leaves the pane `unknown`. `shell-hooks.zsh` makes every pane report itself: a command that runs longer than 2 seconds turns the pane `working`, and when it ends the pane becomes `idle` (shown as `done` until you look at it). Commands shorter than the delay never call herdr, and all herdr calls run in the background, so the prompt is not slowed down.
+Herdr only shows a state dot for panes that report as an agent; a plain command (build, test run, script) leaves the pane `unknown`. `shell-hooks.zsh` makes a pane report itself: a command that runs longer than 2 seconds turns the pane `working`. When the command ends, the hook releases the pane, so a command does not show `done`. The hook does not report on a pane that has a coding agent. Commands shorter than the delay never call herdr, and all herdr calls run in the background, so the prompt is not slowed down.
 
 **Activate:** the file is not linked into `$HOME` on purpose. Add this line at the bottom of `~/.extras` (the file for personal shell additions, sourced at shell start) and open a new shell or pane:
 
@@ -84,7 +84,7 @@ Use the `source` line, not a pasted copy of the file: a copy keeps running the o
 | Setting | Default | Meaning |
 |---|---|---|
 | `HERDR_HOOK_DELAY` | `2` | Seconds a command must run before the pane is flagged |
-| `HERDR_HOOK_SKIP` | editors, pagers, `ssh`, `top`/`htop`/`btop`, `fzf`, shells (`zsh`, `bash`, `sh`, `fish`), `exec`, and the agents (`claude`, `codex`, `gemini`, `cursor`, `opencode`, `copilot`) | Commands never flagged: interactive programs would show `working` the whole time they are open, and agents report their own state. Only the first word is checked (`sudo vim` is matched as `sudo`) |
+| `HERDR_HOOK_SKIP` | editors, pagers, `ssh`, `fzf`, shells (`zsh`, `bash`, `sh`, `fish`), `exec`, and the agents (`claude`, `codex`, `gemini`, `cursor`, `opencode`, `copilot`) | Commands never flagged: interactive programs would show `working` the whole time they are open, and agents report their own state. Only the first word is checked (`sudo vim` is matched as `sudo`) |
 
 Notes:
 - The hooks do nothing outside herdr (they check `HERDR_ENV` and `HERDR_PANE_ID`) or in non-interactive shells.
