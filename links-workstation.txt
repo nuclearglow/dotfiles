@@ -38,6 +38,7 @@ bin/css-variables-ls           linux/fresh/bin/css-variables-ls
 
 # claude code
 .claude/CLAUDE.custom.md    linux/claude/CLAUDE.custom.md
+.claude/scripts/statusline.sh  linux/claude/statusline.sh
 
 # ai agent harnesses
 .config/opencode/opencode.json            ai/.config/opencode/opencode.json

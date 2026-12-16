@@ -5,6 +5,7 @@ Own Claude Code instructions and the plugin `nuky-dev` (skills for herdr and fre
 | Path | What it is |
 |---|---|
 | `CLAUDE.custom.md` | Own instructions. Linked to `~/.claude/CLAUDE.custom.md`; `~/.claude/CLAUDE.md` imports it with `@CLAUDE.custom.md` |
+| `statusline.sh` | Status line script. Linked to `~/.claude/scripts/statusline.sh`; `statusLine` in `~/.claude/settings.json` runs it. It reads the Fable limit from `.claude.json` and refreshes it with `claude -p /usage` |
 | `.claude-plugin/marketplace.json` | Marketplace `nuky` with the plugin `nuky-dev` |
 | `plugins/nuky-dev/` | Plugin with the skills `herdr` and `fresh`. The `SKILL.md` files are generated |
 | `release.sh` | Raises plugin versions (`sync`), shows them (`status`), loads them into Claude Code (`update`) |
