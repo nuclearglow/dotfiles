@@ -8,11 +8,13 @@ fi
 
 if [ -n "$SESSION_TYPE" ]; then
     # on ssh just display a welcome message
-    cat ~/.ssh/crunchy
+    [ -f ~/.ssh/crunchy ] && cat ~/.ssh/crunchy
 else
     # Set Keyboard XKB Layout
     setxkbmap -model pc105 -layout de -variant nodeadkeys -option terminate:ctrl_alt_bksp
 
     # Set up keyboard lighting
-    g810-led -p ~/.g815/nukeys
+    if command -v g810-led >/dev/null 2>&1; then
+        g810-led -p ~/.g815/nukeys
+    fi
 fi

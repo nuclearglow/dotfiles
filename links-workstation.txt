@@ -15,6 +15,9 @@
 # node (fnm reads it for shells starting in ~)
 .nvmrc                      linux/.nvmrc
 
+# git
+.gitconfig                  linux/.gitconfig
+
 # editor
 .vimrc                      linux/.vimrc
 .vim/colors/monokai.vim     linux/.vim/colors/monokai.vim

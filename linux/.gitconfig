@@ -19,3 +19,8 @@
     commit-decoration-style = bold yellow box ul
     file-style = bold yellow ul
     file-decoration-style = none
+[user]
+	email = svenvowe@gmail.com
+	name = Sven Vowe
+[init]
+	defaultBranch = main
