@@ -7,6 +7,8 @@
 #   3. registers the marketplace "nuky" and installs the plugin
 #   4. raises the version of the plugin when its files changed (release.sh sync) and loads it into Claude Code (release.sh update)
 #   5. links the git hook post-commit, which raises the version on commit with semver from the commit message
+#   6. links statusline.sh to ~/.claude/scripts/statusline.sh and sets "statusLine"
+#      in ~/.claude/settings.json when the key is not there
 # Usage: ./ai-setup.sh [--dry-run]   (nothing existing is overwritten except the generated skills)
 set -euo pipefail
 
@@ -38,9 +40,10 @@ generate_skill() {
   esac
 }
 
-link_custom_md() {
-  local src="${DIR}/CLAUDE.custom.md"
-  local dest="${CLAUDE_DIR}/CLAUDE.custom.md"
+# Links the file $1 of this directory to $2.
+link_file() {
+  local src="${DIR}/$1"
+  local dest="$2"
 
   if [[ -L "${dest}" && "$(readlink "${dest}")" == "${src}" ]]; then
     echo "ok       ${dest}"
@@ -49,12 +52,42 @@ link_custom_md() {
   elif [[ "${dry_run}" == true ]]; then
     echo "would link ${dest} -> ${src}"
   else
-    mkdir -p "${CLAUDE_DIR}"
+    mkdir -p "$(dirname "${dest}")"
     ln -s "${src}" "${dest}"
     echo "linked   ${dest} -> ${src}"
   fi
+}
+
+link_custom_md() {
+  link_file CLAUDE.custom.md "${CLAUDE_DIR}/CLAUDE.custom.md"
   if ! grep -qxF "@CLAUDE.custom.md" "${CLAUDE_DIR}/CLAUDE.md" 2> /dev/null; then
     echo "NOTE     ${CLAUDE_DIR}/CLAUDE.md does not import CLAUDE.custom.md. Add the line: @CLAUDE.custom.md" >&2
+  fi
+}
+
+# Sets "statusLine" in settings.json. It does not change a value that is there.
+set_status_line() {
+  local settings="${CLAUDE_DIR}/settings.json"
+  local command='~/.claude/scripts/statusline.sh'
+  local current="" tmp
+
+  if [[ -f "${settings}" ]] && ! current="$(jq -r '.statusLine.command // empty' "${settings}")"; then
+    echo "FAILED   ${settings} is not valid JSON (skipped)" >&2
+  elif [[ "${current}" == "${command}" ]]; then
+    echo "ok       statusLine (${settings})"
+  elif [[ -n "${current}" ]]; then
+    echo "CONFLICT statusLine runs ${current}, not ${command} (skipped)" >&2
+  elif [[ "${dry_run}" == true ]]; then
+    echo "would set statusLine in ${settings}"
+  else
+    mkdir -p "${CLAUDE_DIR}"
+    [[ -f "${settings}" ]] || echo '{}' > "${settings}"
+    tmp="$(mktemp)"
+    jq --arg c "${command}" '.statusLine = {type: "command", command: $c, padding: 0}' "${settings}" > "${tmp}"
+    # cat keeps the mode of the file and a symlink.
+    cat "${tmp}" > "${settings}"
+    rm -f "${tmp}"
+    echo "set      statusLine (${settings})"
   fi
 }
 
@@ -134,6 +167,9 @@ register_plugin() {
 
 echo "== files"
 link_custom_md
+echo "== status line"
+link_file statusline.sh "${CLAUDE_DIR}/scripts/statusline.sh"
+set_status_line
 echo "== skills (${SKILLS_DIR})"
 for skill in herdr fresh; do
   install_skill "${skill}"

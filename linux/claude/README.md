@@ -10,7 +10,7 @@ Own Claude Code instructions and the plugin `nuky-dev` (skills for herdr and fre
 | `plugins/nuky-dev/` | Plugin with the skills `herdr` and `fresh`. The `SKILL.md` files are generated |
 | `release.sh` | Raises plugin versions (`sync`), shows them (`status`), loads them into Claude Code (`update`) |
 | `hooks/post-commit` | Git hook: raises the version on commit and amends it into the commit |
-| `ai-setup.sh` | Links `CLAUDE.custom.md`, generates the skills, registers the marketplace, installs the plugin, runs `release.sh sync` and `update`, links the git hook |
+| `ai-setup.sh` | Links `CLAUDE.custom.md` and `statusline.sh`, sets `statusLine` in `settings.json`, generates the skills, registers the marketplace, installs the plugin, runs `release.sh sync` and `update`, links the git hook |
 
 ## Use
 
