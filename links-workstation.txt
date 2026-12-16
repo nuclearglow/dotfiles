@@ -32,6 +32,7 @@
 
 # scripts
 bin/dotfiles-check          linux/bin/dotfiles-check
+bin/prettyping              linux/bin/prettyping
 bin/rea-update              linux/bin/rea-update
 bin/angular-language-server     linux/fresh/bin/angular-language-server
 bin/css-variables-ls           linux/fresh/bin/css-variables-ls

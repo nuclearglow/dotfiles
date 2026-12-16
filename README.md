@@ -16,6 +16,10 @@ Files live in this repo and are symlinked into `$HOME`.
 | `archive/`          | Retired setups (tmux, replaced by herdr)                                                                                                                                                                                                                                                                       |
 | `mac-os-x/`, `web/` | Deprecated                                                                                                                                                                                                                                                                                                     |
 
+## Setup
+
+On a new Arch workstation, run `./setup.sh --install`. Refer to [Arch](linux/README-Arch.md#setup-script).
+
 ## Symlinks
 
 `links-workstation.txt` lists every symlink of the Arch workstation (`<path in $HOME>  <path in repo>`). Create one with:

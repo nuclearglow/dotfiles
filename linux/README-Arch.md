@@ -4,6 +4,27 @@ GNOME on Wayland, Alacritty + [herdr](herdr/README.md), zsh with oh-my-zsh and p
 Shared files are in `linux/`, machine-specific variants have a suffix (`-workstation`, `-laptop`)
 or a subfolder (`alacritty/arch`, `alacritty/popos`).
 
+## Setup script
+
+```shell
+git clone https://github.com/nuclearglow/dotfiles.git ~/workspace/dotfiles
+cd ~/workspace/dotfiles
+./setup.sh --dry-run --install   # show the steps
+./setup.sh --install             # do the steps
+```
+
+Without `--install`, `setup.sh` shows the missing requirements and installs no software. It creates
+the links and `~/.extras`, and sets up Claude Code and the herdr integrations. It does not
+overwrite a file that has other content. You can run it again.
+
+After the script, do these steps:
+
+- `chsh -s /usr/bin/zsh`
+- Log in: `claude`, `opencode`
+- Add your secrets to `~/.extras`
+
+The sections below describe the manual steps.
+
 ## Packages
 
 ```shell
