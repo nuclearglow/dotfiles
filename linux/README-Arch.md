@@ -22,6 +22,8 @@ After the script, do these steps:
 - `chsh -s /usr/bin/zsh`
 - Log in: `claude`, `opencode`
 - Add your secrets to `~/.extras`
+- `~/.gitconfig.local` holds the git name and email. `setup.sh` links it from
+  `~/bunkerdrive/backups/dotfiles/` when that folder is there. Sync the folder first, or create the file.
 
 The sections below describe the manual steps.
 

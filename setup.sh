@@ -254,6 +254,20 @@ create_extras() {
   fi
 }
 
+# The git name and email are not in the repository. A copy is in the Synology folder.
+link_git_identity() {
+  local dest="${HOME}/.gitconfig.local"
+  local src="${HOME}/bunkerdrive/backups/dotfiles/gitconfig.local"
+
+  if [[ -e "${dest}" ]]; then
+    echo "ok       ~/.gitconfig.local"
+  elif [[ -f "${src}" ]]; then
+    run ln -sfn "${src}" "${dest}"
+  else
+    echo "NOTE     create ~/.gitconfig.local with [user] name and email"
+  fi
+}
+
 install_fonts() {
   local dest="${HOME}/.local/share/fonts" font changed=false
   for font in "${DIR}"/fonts/*.ttf; do
@@ -332,6 +346,7 @@ echo "== links"
 create_links
 echo "== local files"
 create_extras
+link_git_identity
 install_fonts
 echo "== rtk"
 setup_rtk
